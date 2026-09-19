@@ -22,18 +22,18 @@ export async function currentHost(): Promise<string> {
  * Gebruikt voor canonical, OG-urls, robots.txt en de sitemap, die per klant-site
  * naar zijn eigen domein moeten wijzen en niet naar dat van de renderer.
  *
- * Lokaal draait alles op http; achter Vercel staat het schema in
- * x-forwarded-proto. We vertrouwen die header omdat de proxy ervoor zit.
+ * Het schema leiden we niet af uit x-forwarded-proto. Elke klant-site draait op
+ * https, en een verkeerd ingestelde proxy zou anders een http-canonical op een
+ * https-site zetten: een stille SEO-fout die niemand opmerkt. Alleen lokaal is
+ * http juist, en dat herken je aan de hostnaam.
  */
 export async function currentOrigin(): Promise<string> {
   const store = await headers()
   // Bewust de rauwe host-header: die houdt de poort vast, wat lokaal op 3100
   // het verschil is tussen een werkende en een kapotte canonical.
-  const host = store.get('host') || store.get(SITE_HOST_HEADER) || ''
-  const proto =
-    store.get('x-forwarded-proto')?.split(',')[0].trim() ||
-    (host.startsWith('localhost') ? 'http' : 'https')
-  return `${proto}://${host.replace(/^www\./, '')}`
+  const host = (store.get('host') || store.get(SITE_HOST_HEADER) || '').replace(/^www\./, '')
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host) || host.endsWith('.localhost')
+  return `${local ? 'http' : 'https'}://${host}`
 }
 
 /**
