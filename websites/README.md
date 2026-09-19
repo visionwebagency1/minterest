@@ -252,9 +252,10 @@ editor en de renderer. Hij schrijft uitsluitend naar `draft`, dus er gaat nooit
 iets rechtstreeks online, en elke publicatie krijgt `ai` als bron in de
 geschiedenis.
 
-**Kosten.** Standaard `claude-opus-5`. Een vol uur kost ongeveer drie euro, dus op
-Groei (1 uur) en Pro (3 uur) kan dat uit, zeker omdat vrijwel niemand zijn uur
-volmaakt. Valt het verbruik tegen: `ANTHROPIC_MODEL=claude-sonnet-5` scheelt
+**Kosten.** Standaard `claude-opus-5`. Gemeten aan een echt verzoek: ongeveer
+6.300 tokens en €0,07 per wijziging, dus ongeveer 80 wijzigingen per uur en €5,90
+voor een volledig opgebruikt uur. Groei (1 uur) blijft daarmee ruim binnen zijn
+€45; Pro (3 uur) is krap als iemand hem echt volmaakt. Valt het verbruik tegen: `ANTHROPIC_MODEL=claude-sonnet-5` scheelt
 ongeveer 2,5 keer. De systeemprompt en het schema worden gecachet, wat het grootste
 deel van de invoer per beurt is. `/admin/assistent` toont per site het verbruik in
 minuten, tokens en euro's, met knoppen om een uur bij te schrijven, te blokkeren en

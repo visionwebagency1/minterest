@@ -50,11 +50,13 @@ De klant chat in zijn eigen omgeving met een assistent die zijn site kan wijzige
 
 Een uur is de eenheid die de klant begrijpt. Intern is het een tokenbudget:
 
-- **1 AI-uur = 500.000 tokens** (invoer plus uitvoer, met prompt caching). Dat is in de praktijk ruim veertig wijzigingsverzoeken, dus een uur is voor een kleine ondernemer echt een uur.
+- **1 AI-uur = 500.000 tokens** (invoer plus uitvoer; cachelezingen tellen niet mee). Gemeten aan een echt verzoek van twee delen: ongeveer 6.300 tokens per wijziging, dus **ongeveer 80 wijzigingsverzoeken per uur**. Voor een kleine ondernemer is dat ruim een uur werk.
 - Groei krijgt 1 uur per maand, Pro 3 uur. Niet opsparen: de teller gaat op de incassodatum terug naar nul.
 - Op = op, met een keuze: een extra uur bijkopen, of wachten tot volgende maand. Zelf bewerken in de editor blijft altijd onbeperkt, dus niemand komt stil te staan.
 - De klant ziet een simpele meter ("42 minuten over deze maand"). Wij zien in het admin per site het verbruik in tokens én in euro's, zodat we meteen zien of de prijs klopt.
-- **Het model is Claude Opus 5**, niet Sonnet zoals in de eerste opzet stond. De reden is niet techniek maar marge: de klant schrijft hiermee zijn eigen website, en een goedkoper model dat een op de drie verzoeken verkeerd begrijpt kost meer, want dan doet hij het twee keer of belt hij ons. Een vol uur Opus 5 kost ongeveer drie euro, een vol uur Sonnet 5 ongeveer een euro twintig. Op €45 en €60 kan Opus uit, zeker omdat vrijwel geen klant zijn uur volmaakt. Loopt het verbruik tegen, dan is het een omgevingsvariabele: `ANTHROPIC_MODEL=claude-sonnet-5` en klaar. Het admin toont per site de kosten in euro's, dus dat is te zien voordat de rekening komt.
+- **Het model is Claude Opus 5**, niet Sonnet zoals in de eerste opzet stond. De reden is niet techniek maar marge: de klant schrijft hiermee zijn eigen website, en een goedkoper model dat een op de drie verzoeken verkeerd begrijpt kost meer, want dan doet hij het twee keer of belt hij ons.
+
+  **Gemeten kosten** (een echt verzoek, met caching aan): ongeveer **€0,07 per wijziging**. Een volledig opgebruikt uur is dus ongeveer **€5,90**. Dat betekent: Groei kost in het slechtste geval 13% van zijn €45, Pro 30% van zijn €60. Groei kan ruim uit. **Pro met drie uur is krap als iemand hem volmaakt.** Drie keuzes, in volgorde van voorkeur: (a) zo laten, want vrijwel niemand maakt zijn uren vol en het admin waarschuwt bij een uitschieter; (b) de assistent op Sonnet 5 zetten, dat scheelt ongeveer 2,5 keer en brengt Pro op maximaal €7; (c) Pro terug naar twee uur. Dit is een prijsbeslissing en geen technische: het omzetten is één omgevingsvariabele, `ANTHROPIC_MODEL=claude-sonnet-5`.
 
 De regel die de marge nu beschermt is dus niet meer "je mag niet bewerken", maar **de meter**. Die staat in de database, wordt server-side afgedwongen, en is niet vanuit de browser te omzeilen.
 
