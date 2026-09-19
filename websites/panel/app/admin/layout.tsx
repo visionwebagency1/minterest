@@ -5,11 +5,8 @@ export const dynamic = 'force-dynamic'
 
 const NAV: NavItem[] = [
   { href: '/admin', label: 'Dashboard' },
-  { href: '/admin/leads', label: 'Leads' },
-  { href: '/admin/klanten', label: 'Klanten en sites' },
-  { href: '/admin/abonnementen', label: 'Abonnementen' },
-  { href: '/admin/aanvragen', label: 'Wijzigingsaanvragen' },
-  { href: '/admin/templates', label: 'Templates' },
+  { href: '/admin/leads', label: 'Aanvragen' },
+  { href: '/admin/sites', label: 'Sites' },
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

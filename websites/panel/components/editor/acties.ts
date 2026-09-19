@@ -15,6 +15,9 @@ import { createClient } from '@/lib/supabase/server'
  * er belt; ze hoeven alleen leesbare fouten terug te geven.
  */
 
+/** Wie de wijziging doet. Belandt in de geschiedenis van de site. */
+export type Bron = 'klant' | 'admin' | 'ai'
+
 export interface ActionResult {
   ok: boolean
   message?: string
@@ -37,6 +40,7 @@ export async function conceptOpslaan(siteId: string, content: SiteContent): Prom
   if (error) return { ok: false, message: `Opslaan mislukt: ${error.message}` }
 
   revalidatePath('/klant/website')
+  revalidatePath(`/admin/sites/${siteId}/content`)
   return { ok: true, message: 'Opgeslagen' }
 }
 
@@ -45,7 +49,11 @@ export async function conceptOpslaan(siteId: string, content: SiteContent): Prom
  * kopieert het concept naar de live kolom en legt de vorige versie vast, in een
  * transactie, zodat er nooit een publicatie zonder terugknop bestaat.
  */
-export async function online(siteId: string, content: SiteContent): Promise<ActionResult> {
+export async function online(
+  siteId: string,
+  content: SiteContent,
+  bron: Bron = 'klant',
+): Promise<ActionResult> {
   const problems = contentProblems(content)
   if (problems.length > 0) {
     return {
@@ -62,14 +70,15 @@ export async function online(siteId: string, content: SiteContent): Promise<Acti
   const { error } = await supabase.rpc('publish_site_content', {
     p_site_id: siteId,
     p_locale: 'nl',
-    p_source: 'klant',
-    p_summary: 'Wijziging via de editor',
+    p_source: bron,
+    p_summary: bron === 'admin' ? 'Wijziging door Minterest' : 'Wijziging via de editor',
   })
 
   if (error) return { ok: false, message: `Online zetten mislukt: ${error.message}` }
 
   revalidatePath('/klant/website')
-  return { ok: true, message: 'Je website is bijgewerkt' }
+  revalidatePath(`/admin/sites/${siteId}/content`)
+  return { ok: true, message: 'De website is bijgewerkt' }
 }
 
 /** Gooit het concept weg en gaat terug naar wat er online staat. */

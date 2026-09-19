@@ -2,7 +2,7 @@ import type { SiteContent } from '@minterest/websites-shared'
 
 import { requireCustomer } from '@/lib/auth'
 import { loadOwnSite, workingContent } from '@/lib/site'
-import { Editor } from './Editor'
+import { Editor } from '@/components/editor/Editor'
 
 /**
  * "Mijn website": de editor van de klant.

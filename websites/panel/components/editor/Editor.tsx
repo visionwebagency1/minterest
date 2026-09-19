@@ -19,7 +19,8 @@ import {
   versieTerugzetten,
   voorbeeldLink,
   type ActionResult,
-} from './actions'
+  type Bron,
+} from './acties'
 
 /**
  * De editor.
@@ -65,6 +66,7 @@ export function Editor({
   start,
   heeftConcept,
   revisies,
+  bron = 'klant',
 }: {
   siteId: string
   siteNaam: string
@@ -72,6 +74,8 @@ export function Editor({
   start: SiteContent
   heeftConcept: boolean
   revisies: Revisie[]
+  /** Wie er bewerkt. Komt in de geschiedenis te staan. */
+  bron?: Bron
 }) {
   const [content, setContent] = useState<SiteContent>(start)
   const [groep, setGroep] = useState(EDITOR_GROUPS[0].key)
@@ -158,7 +162,7 @@ export function Editor({
             <button
               type="button"
               disabled={bezig || problemen.length > 0}
-              onClick={() => doe(() => online(siteId, content))}
+              onClick={() => doe(() => online(siteId, content, bron))}
               title={problemen.length > 0 ? 'Er ontbreekt nog iets' : undefined}
               className="rounded-xl bg-emerald px-4 py-2 font-sans text-sm font-semibold text-cream transition hover:bg-emerald-deep disabled:opacity-40"
             >

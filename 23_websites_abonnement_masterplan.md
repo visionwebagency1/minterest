@@ -14,7 +14,7 @@
 | 1 | Renderer + templates | Klaar: zes templates, domein naar site, SEO per site |
 | 2 | Landingspagina, bestelflow, leads, bevestigingsmails | Klaar |
 | 3 | Editor in de klantomgeving | Klaar |
-| 4 | Panel: admin + klantomgeving | Skelet, nog geen schermen |
+| 4 | Panel: admin + klantomgeving | Kern klaar: dashboard, leads, sites, content |
 | 5 | AI-assistent met urenbudget | Nog niet |
 | 6 | Domeinautomatisering | Nog niet |
 | 7 | Webshop (apart product) | Nog niet |

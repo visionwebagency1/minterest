@@ -41,7 +41,13 @@ export interface SiteBundle {
   revisions: RevisionRow[]
 }
 
-/** De eerste (en meestal enige) site van de ingelogde klant. */
+/**
+ * Een site met zijn content en geschiedenis.
+ *
+ * Zonder id: de eerste (en meestal enige) site van de ingelogde klant. Met id:
+ * die ene site, wat als admin elke site betekent en als klant alleen de eigen,
+ * want dat bepaalt RLS. Een functie voor beide kanten van het panel.
+ */
 export async function loadOwnSite(siteId?: string): Promise<SiteBundle | null> {
   const supabase = await createClient()
 

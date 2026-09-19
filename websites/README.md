@@ -51,6 +51,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0020_preview_tokens.sql` | Kortlopende tokens waarmee de renderer een concept toont |
 | `0021_content_guard_kolommen.sql` | De guard bewaakt ook version en published_at |
 | `0022_site_fotos_storage.sql` | Bucket en policies voor de foto's van klant-sites |
+| `0023_template_starter_content.sql` | Startcontent per template, voor nieuwe sites |
 
 ### Waarom 0015 er moet zijn
 
@@ -201,6 +202,31 @@ zelf, want een grens die alleen in de browser bestaat is geen grens.
    te koppelen.
 4. `npm run dev:panel` en `npm run dev:renderer`, log in op
    http://localhost:3200/login en ga naar "Mijn website".
+
+## Het admin (fase 4)
+
+`panel/app/admin`, met dezelfde login als de klantomgeving en de scheiding op rol.
+
+- **Dashboard** met vier getallen die tot actie leiden: maandomzet uit de lopende
+  abonnementen, sites online, nieuwe aanvragen en open wijzigingen. Plus een
+  signaal als klanten een concept hebben klaarstaan dat ze niet online zetten,
+  want dat is meestal twijfel en dan is bellen meer waard dan mailen.
+- **Aanvragen**: de inbox, met status en per aanvraag alle gegevens.
+- **Klant aannemen** is een knop. Hij maakt de klant aan (of hergebruikt hem op
+  e-mailadres), zet er een site bij met het gekozen template, en vult die met de
+  startcontent van dat template uit `0023`. De site komt op concept te staan, dus
+  er gaat nog niets online. Zonder deze knop begint elke nieuwe klant met
+  handwerk in de SQL-editor, en dan schaalt dit product niet.
+- **Sites**: overzicht en per site naam, domein, template en status. Live zetten
+  kan pas als er een domein, een template en gepubliceerde content is; een live
+  site zonder content geeft de bezoeker "bijna klaar" op een domein dat de klant
+  al heeft rondgestuurd.
+- **Content bewerken** gebeurt in exact dezelfde editor als die de klant
+  gebruikt, alleen met `admin` als bron in de geschiedenis. Twee bewerkschermen
+  zouden binnen een maand uit elkaar lopen.
+
+Nog niet gebouwd: templates beheren en wijzigingsaanvragen afhandelen. Die kunnen
+voorlopig vanuit de database.
 
 ## Klaar in fase 0
 

@@ -1,88 +1,101 @@
-import { Binnenkort } from '@/components/Shell'
-import { createClient } from '@/lib/supabase/server'
+import Link from 'next/link'
+
+import { requireAdmin } from '@/lib/auth'
+import { dashboard } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
 
-const TABELLEN = [
-  'web_plans',
-  'web_templates',
-  'customers',
-  'web_subscriptions',
-  'web_sites',
-  'web_site_content',
-  'web_domains',
-  'leads',
-  'web_change_requests',
-  'invoices',
-] as const
-
 /**
- * Fase 0: het dashboard bewijst dat het fundament staat. Het telt de rijen van
- * elke tabel uit het datamodel, met de rechten van de ingelogde admin. Komt hier
- * een getal te staan, dan kloppen de migratie, de verbinding en de RLS-policy.
- * De echte cijfers (actieve sites, MRR, mislukte betalingen) volgen in fase 4.
+ * Het dashboard: wat er vandaag aandacht vraagt, niet wat er allemaal bestaat.
+ * Vier getallen die tot actie leiden en een MRR om op te sturen.
  */
-async function tellen() {
-  const supabase = await createClient()
-  const resultaten = await Promise.all(
-    TABELLEN.map(async (tabel) => {
-      const { count, error } = await supabase
-        .from(tabel)
-        .select('*', { count: 'exact', head: true })
-      return { tabel, count: count ?? 0, error: error?.message ?? null }
-    }),
-  )
-  return resultaten
-}
-
 export default async function AdminDashboard() {
-  const rijen = await tellen()
+  await requireAdmin()
+  const c = await dashboard()
 
   return (
     <div className="grid gap-8">
       <div>
         <span className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-emerald">
-          Fase 0
+          Websites
         </span>
-        <h1 className="mt-1.5 text-2xl font-semibold md:text-3xl">Fundament</h1>
-        <p className="mt-2 max-w-prose font-sans text-sm text-near-black/60">
-          De apps staan, het datamodel is aangemaakt en de rollen zijn gescheiden. Hieronder
-          de tabellen zoals de database ze nu teruggeeft.
-        </p>
+        <h1 className="mt-1.5 text-2xl font-semibold md:text-3xl">Dashboard</h1>
       </div>
 
-      <section className="rounded-2xl border border-emerald-deep/10 bg-white p-6 shadow-[0_12px_40px_rgba(1,63,64,0.05)]">
-        <h2 className="text-lg font-semibold">Datamodel</h2>
-        <table className="mt-4 w-full font-sans text-sm">
-          <thead>
-            <tr className="border-b border-emerald-deep/10 text-left text-xs uppercase tracking-wider text-near-black/50">
-              <th className="pb-2 font-semibold">Tabel</th>
-              <th className="pb-2 text-right font-semibold">Rijen</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rijen.map((r) => (
-              <tr key={r.tabel} className="border-b border-emerald-deep/5 last:border-0">
-                <td className="py-2">{r.tabel}</td>
-                <td className="py-2 text-right tabular-nums">
-                  {r.error ? <span className="text-red-600">{r.error}</span> : r.count}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kaart
+          label="Maandomzet"
+          waarde={`€ ${c.mrr.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          onder={`${c.abonnementenActief} ${c.abonnementenActief === 1 ? 'actief abonnement' : 'actieve abonnementen'}`}
+        />
+        <Kaart
+          label="Sites online"
+          waarde={String(c.sitesLive)}
+          onder={`${c.sitesTotaal} in totaal`}
+          href="/admin/sites"
+        />
+        <Kaart
+          label="Nieuwe aanvragen"
+          waarde={String(c.leadsNieuw)}
+          onder={c.leadsNieuw > 0 ? 'wachten op antwoord' : 'alles opgepakt'}
+          href="/admin/leads"
+          nadruk={c.leadsNieuw > 0}
+        />
+        <Kaart
+          label="Open wijzigingen"
+          waarde={String(c.aanvragenOpen)}
+          onder={c.aanvragenOpen > 0 ? 'nog af te handelen' : 'niets open'}
+          nadruk={c.aanvragenOpen > 0}
+        />
+      </div>
 
-      <Binnenkort
-        titel="Dashboard"
-        fase="fase 4"
-        punten={[
-          'Actieve sites en MRR',
-          'Nieuwe leads met badge',
-          'Mislukte betalingen',
-          'Open wijzigingsaanvragen',
-        ]}
-      />
+      {c.conceptenOpen > 0 && (
+        <section className="rounded-2xl border border-emerald-deep/10 bg-white p-6 shadow-[0_12px_40px_rgba(1,63,64,0.05)]">
+          <h2 className="text-lg font-semibold">
+            {c.conceptenOpen} {c.conceptenOpen === 1 ? 'klant heeft' : 'klanten hebben'} iets
+            klaarstaan
+          </h2>
+          <p className="mt-2 max-w-prose font-sans text-sm text-near-black/60">
+            Er staan wijzigingen klaar die niet online zijn gezet. Meestal twijfel over of
+            het goed genoeg is. Een telefoontje is dan meer waard dan een herinneringsmail.
+          </p>
+          <Link
+            href="/admin/sites"
+            className="mt-4 inline-block font-sans text-sm font-semibold text-emerald hover:underline"
+          >
+            Bekijk de sites
+          </Link>
+        </section>
+      )}
     </div>
   )
+}
+
+function Kaart({
+  label,
+  waarde,
+  onder,
+  href,
+  nadruk,
+}: {
+  label: string
+  waarde: string
+  onder: string
+  href?: string
+  nadruk?: boolean
+}) {
+  const inhoud = (
+    <div
+      className={`grid gap-1 rounded-2xl border bg-white p-5 shadow-[0_12px_40px_rgba(1,63,64,0.05)] transition ${
+        nadruk ? 'border-emerald/40' : 'border-emerald-deep/10'
+      } ${href ? 'hover:border-emerald' : ''}`}
+    >
+      <span className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-near-black/45">
+        {label}
+      </span>
+      <span className="text-3xl font-semibold tabular-nums">{waarde}</span>
+      <span className="font-sans text-sm text-near-black/55">{onder}</span>
+    </div>
+  )
+  return href ? <Link href={href}>{inhoud}</Link> : inhoud
 }
