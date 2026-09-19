@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
-import { FONT_STYLESHEETS } from '@minterest/websites-shared'
 
 import './globals.css'
 
 /**
  * Root-layout van de renderer.
  *
- * Let op: dit is de schil van het PLATFORM, niet van een klant-site. Fase 1 geeft
- * elke klant-site zijn eigen metadata (title, description, OG, canonical) via een
- * generateMetadata per route, gevoed door de site die bij het domein hoort.
+ * Bewust zo kaal mogelijk. Dit is de schil van het PLATFORM, maar hij staat om
+ * elke klant-site heen, en een klant-site moet volledig zijn eigen uiterlijk en
+ * zijn eigen typografie bepalen. Daarom laadt deze layout geen merkfonts van
+ * Minterest: de templates laden hun eigen Google Fonts, en onze eigen pagina's
+ * halen de merkfonts binnen via PlatformShell.
+ *
+ * De metadata hier is alleen een vangnet. Een live klant-site overschrijft hem
+ * volledig in generateMetadata, inclusief de robots-regel.
  */
 export const metadata: Metadata = {
   title: 'Minterest Websites',
@@ -18,12 +22,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="nl">
-      <head>
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        {FONT_STYLESHEETS.map((href) => (
-          <link key={href} rel="stylesheet" href={href} />
-        ))}
-      </head>
       <body>{children}</body>
     </html>
   )

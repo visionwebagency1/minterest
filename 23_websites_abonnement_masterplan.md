@@ -11,7 +11,7 @@
 | Fase | Onderwerp | Status |
 |---|---|---|
 | 0 | Fundament: monorepo, datamodel, RLS, panel-login | Klaar |
-| 1 | Renderer + templates | Zes templates klaar, host-naar-site rendering nog niet |
+| 1 | Renderer + templates | Klaar: zes templates, domein naar site, SEO per site |
 | 2 | Landingspagina, bestelflow, leads, bevestigingsmails | Klaar |
 | 3 | Editor in de klantomgeving | Nog niet |
 | 4 | Panel: admin + klantomgeving | Skelet, nog geen schermen |
@@ -115,14 +115,10 @@ De renderer leest nooit rechtstreeks uit de tabellen maar via `public.get_site_b
 
 ## 4. BOUWFASES (elke fase is een prompt, na elke fase stoppen en vragen)
 
-### FASE 1 — Renderer afmaken (grotendeels klaar)
-Wat er al staat: zes templates met eigen content en fotografie, een gedeeld contentschema, en een proxy die de host als `x-site-host` doorgeeft. Wat nog moet:
-- Zoek met die host de bijbehorende `web_site` op via `get_site_by_domain()` en render het template met de content van die klant, in plaats van alleen de preview-route.
-- SSR/SSG met per pagina een eigen title, description, OG en canonical.
-- `sitemap.xml` en `robots.txt` per klant-site, dus afhankelijk van de host.
-- Een 404 en een nette "deze site is nog niet actief"-pagina voor domeinen die wel wijzen maar nog geen live site hebben.
-- Zet twee testsites op twee testdomeinen en laat zien dat ze uit dezelfde app komen.
-Vraag of je door mag.
+### FASE 1 — Renderer (klaar)
+De keten staat: de proxy leest de host, `lib/site.ts` zoekt de site op via `get_site_by_domain()`, de content wordt gecontroleerd op renderbaarheid en `app/page.tsx` rendert het template van die klant. Elke site krijgt server-side zijn eigen title, description, canonical, OG-tags en LocalBusiness-markup, plus een eigen `robots.txt` en `sitemap.xml`. Domeinen die wel wijzen maar nog geen live site hebben, krijgen de pagina "deze website is bijna klaar" in plaats van een 404. Testdata voor twee sites op twee domeinen staat in `supabase/seed_demo_sites.sql`.
+
+Wat later terugkomt: de templates zijn nu een doorlopende pagina met ankers. Zodra een template meerdere pagina's krijgt, groeit de sitemap vanzelf mee.
 
 ### FASE 2 — Landingspagina en leads (klaar)
 `/website-abonnement` staat live met plannen, galerij, veelgestelde vragen, bestelflow en leads in Supabase. **Wel bijwerken zodra fase 3 en 5 er zijn:** de teksten gaan nu nog uit van "Start mag niet bewerken". Dat moet worden "bij Start pas je alles zelf aan", en Groei en Pro krijgen de AI-assistent met het urenbudget als hun belangrijkste verkoopargument. Ook `src/data/websitePlans.ts` en de vergelijkingstabel bijwerken, en op de landingspagina laten zien hoe de assistent werkt (een korte demo of een animatie van een chat die een tekst wijzigt).

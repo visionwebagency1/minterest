@@ -1,8 +1,9 @@
 # Minterest Websites - abonnementsplatform
 
 Websites per maand onder Minterest. Bron van waarheid: `../23_websites_abonnement_masterplan.md`
-(versie 2). Stand: **fase 0 klaar, fase 1 op de host-koppeling na, fase 2 klaar**, en het
-datamodel is met migratie `0018` klaargezet voor de eigen editor en de assistent.
+(versie 2). Stand: **fase 0, 1 en 2 klaar**. De renderer koppelt nu een binnenkomend
+domein aan een klant-site en rendert die server-side met eigen meta, eigen robots en
+eigen sitemap. Het datamodel is met `0018` klaargezet voor de editor en de assistent.
 
 ## Wat hier staat
 
@@ -46,6 +47,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0016_websites_platform.sql` | Het complete datamodel plus RLS |
 | `0017_websites_seed_plans.sql` | Seed van Start, Groei en Pro |
 | `0018_websites_editor_ai.sql` | Eigen editor, concept en revisies, de AI-meter |
+| `0019_content_guard_serverrol.sql` | Reparatie op 0018: de guard laat de server erdoor |
 
 ### Waarom 0015 er moet zijn
 
@@ -108,6 +110,51 @@ De renderer leest nooit rechtstreeks uit de tabellen, maar via
 `public.get_site_by_domain(host)`. Die functie geeft alleen live sites terug en
 alleen renderbare velden, dus interne referenties en klantgegevens komen er nooit uit.
 
+## Een domein wordt een website
+
+Dit is de kern van het product, en het is een keten van vier stappen:
+
+1. `proxy.ts` leest de host-header, maakt hem schoon (geen poort, geen www, kleine
+   letters) en geeft hem door als `x-site-host`.
+2. `lib/site.ts` zoekt daar de site bij via `public.get_site_by_domain(host)`. Die
+   functie geeft alleen **live** sites terug en alleen renderbare velden, dus de
+   renderer heeft genoeg aan de anon-sleutel en kan nooit bij klantgegevens.
+3. De content wordt gecontroleerd op renderbaarheid. De database bewaart jsonb en
+   garandeert de vorm niet, dus een half gevulde site wordt een nette melding in
+   plaats van een witte pagina of een crash.
+4. `app/page.tsx` rendert het template van die klant, met zijn eigen Google Fonts,
+   zijn eigen metadata en LocalBusiness-markup.
+
+Wijst een domein hierheen maar hoort er nog geen live site bij, dan komt er geen
+404 maar de pagina "deze website is bijna klaar". Dat gebeurt in de praktijk
+voortdurend: klanten zetten hun DNS goed voordat de site af is.
+
+### Zelf testen zonder echte domeinen
+
+De renderer luistert naar de host-header, dus je hebt geen DNS nodig:
+
+```bash
+npm run dev:renderer
+curl -H "Host: demo-atelier.minterest.nl" http://localhost:3100/
+curl -H "Host: demo-kade.minterest.nl"    http://localhost:3100/robots.txt
+```
+
+Twee demo-sites op twee domeinen zet je klaar met `../supabase/seed_demo_sites.sql`
+in de SQL-editor. Dat is testdata, geen migratie, en onderaan dat bestand staat hoe
+je het weer opruimt. Wil je ze in de browser zien, zet ze dan in `/etc/hosts`:
+
+```
+127.0.0.1 demo-atelier.minterest.nl demo-kade.minterest.nl
+```
+
+### SEO per klant-site
+
+Elke site krijgt server-side zijn eigen `title`, `description`, canonical, OG-tags
+en LocalBusiness-markup. De klant hoeft daar niets voor in te vullen: laat hij het
+seo-blok leeg, dan leidt de renderer alles af uit zijn bedrijfsnaam en zijn hero.
+`robots.txt` en `sitemap.xml` zijn domeinafhankelijk; het platformdomein en sites
+die nog niet live zijn worden volledig geweerd.
+
 ## Klaar in fase 0
 
 - Drie workspaces met gedeelde basis, beide apps builden en typechecken schoon.
@@ -119,8 +166,6 @@ alleen renderbare velden, dus interne referenties en klantgegevens komen er nooi
 
 ## Volgende fases
 
-- **Fase 1 afmaken** - host naar site via `get_site_by_domain()`, per site eigen meta,
-  sitemap en robots. De zes templates staan er al.
 - **Fase 3** - de editor in de klantomgeving, op het gedeelde template-schema, met
   voorbeeld, publiceren en terugdraaien.
 - **Fase 4** - panel: de echte schermen voor admin en klant.

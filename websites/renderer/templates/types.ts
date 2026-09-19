@@ -84,7 +84,23 @@ export interface StatItem {
   label: string
 }
 
+/**
+ * Wat er in de zoekresultaten en op social komt te staan. Alles optioneel: als
+ * de klant het leeg laat, leidt de renderer het af uit zijn bedrijfsnaam en zijn
+ * hero. Zo heeft elke site altijd een fatsoenlijke title en description, ook
+ * voordat iemand eraan gedacht heeft.
+ */
+export interface Seo {
+  /** Eigen paginatitel. Zonder dit: bedrijfsnaam plus plaats. */
+  title?: string
+  /** Eigen omschrijving voor Google. Zonder dit: de herotekst. */
+  description?: string
+  /** Deelafbeelding. Zonder dit: de herofoto. */
+  image?: string
+}
+
 export interface SiteContent {
+  seo?: Seo
   business: Business
   nav: NavItem[]
   hero: Hero

@@ -21,17 +21,27 @@
     text-rendering: optimizeLegibility;
   }
 
+  /*
+   * Neutraal, want de body staat onder elke klant-site en die brengt zijn eigen
+   * kleuren mee. Zou hier het donkere Minterest-groen staan, dan flitst dat bij
+   * elke klant door bij het laden en bij overscroll.
+   */
   body {
     margin: 0;
+    background-color: #ffffff;
+    color: #16181c;
+  }
+
+  /* Onze eigen pagina's: statuspagina, 404, "nog niet actief". */
+  .platform {
     font-family: var(--font-body);
     background-color: var(--near-black);
     color: var(--cream);
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
+  .platform h1,
+  .platform h2,
+  .platform h3 {
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 1.05;

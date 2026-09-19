@@ -18,6 +18,25 @@ export async function currentHost(): Promise<string> {
 }
 
 /**
+ * De volledige oorsprong van dit verzoek, bijvoorbeeld https://kapsalonnoor.nl.
+ * Gebruikt voor canonical, OG-urls, robots.txt en de sitemap, die per klant-site
+ * naar zijn eigen domein moeten wijzen en niet naar dat van de renderer.
+ *
+ * Lokaal draait alles op http; achter Vercel staat het schema in
+ * x-forwarded-proto. We vertrouwen die header omdat de proxy ervoor zit.
+ */
+export async function currentOrigin(): Promise<string> {
+  const store = await headers()
+  // Bewust de rauwe host-header: die houdt de poort vast, wat lokaal op 3100
+  // het verschil is tussen een werkende en een kapotte canonical.
+  const host = store.get('host') || store.get(SITE_HOST_HEADER) || ''
+  const proto =
+    store.get('x-forwarded-proto')?.split(',')[0].trim() ||
+    (host.startsWith('localhost') ? 'http' : 'https')
+  return `${proto}://${host.replace(/^www\./, '')}`
+}
+
+/**
  * True wanneer het verzoek op de renderer zelf binnenkomt (of op een
  * Vercel-preview-URL) en dus niet bij een klant-site hoort.
  */
