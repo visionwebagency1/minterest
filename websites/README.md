@@ -48,6 +48,8 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0017_websites_seed_plans.sql` | Seed van Start, Groei en Pro |
 | `0018_websites_editor_ai.sql` | Eigen editor, concept en revisies, de AI-meter |
 | `0019_content_guard_serverrol.sql` | Reparatie op 0018: de guard laat de server erdoor |
+| `0020_preview_tokens.sql` | Kortlopende tokens waarmee de renderer een concept toont |
+| `0021_content_guard_kolommen.sql` | De guard bewaakt ook version en published_at |
 
 ### Waarom 0015 er moet zijn
 
@@ -154,6 +156,45 @@ en LocalBusiness-markup. De klant hoeft daar niets voor in te vullen: laat hij h
 seo-blok leeg, dan leidt de renderer alles af uit zijn bedrijfsnaam en zijn hero.
 `robots.txt` en `sitemap.xml` zijn domeinafhankelijk; het platformdomein en sites
 die nog niet live zijn worden volledig geweerd.
+
+## De editor (fase 3)
+
+Elke klant bewerkt zijn eigen site, ook op Start. Het scherm staat in
+`panel/app/klant/website`.
+
+**Een schema, drie lezers.** Het contentmodel staat in `shared/src/content.ts` en
+de beschrijving van wat een klant mag bewerken in `shared/src/content-editor.ts`.
+De renderer rendert het, de editor maakt er een formulier van, en de assistent
+gaat er straks tegen schrijven. Een veld erbij is daarmee een regel werk in plaats
+van drie schermen aanpassen.
+
+**Bewerken raakt nooit de live site.** Wijzigingen gaan naar `draft`. De renderer
+leest alleen `data`. Publiceren loopt via `publish_site_content()`, in een
+transactie, met een revisie erbij, zodat er geen publicatie zonder terugknop
+bestaat. Terugzetten maakt van een oude versie eerst weer een concept: de klant
+bekijkt hem en zet hem daarna zelf online.
+
+**Voor publiceren wordt gecontroleerd of het compleet is**, met `contentProblems()`
+uit shared. Precies dezelfde functie die de renderer gebruikt, dus wat de editor
+goedkeurt, rendert ook.
+
+**Bekijk voorbeeld** loopt via een kortlopend token (migratie `0020`). Het panel
+vraagt er een aan voor de eigen site, de renderer wisselt het in voor de
+conceptcontent op `/voorbeeld/<token>`. Zo hoeft er geen service-role-sleutel in de
+renderer te staan en is geen enkel concept publiek.
+
+Zelf foto's uploaden zit er nog niet in; dat is het eerstvolgende stuk. Tot die
+tijd is een fotoveld een adres met een voorbeeldje ernaast.
+
+### De editor proberen
+
+1. Draai `../supabase/seed_demo_sites.sql` (twee sites met content).
+2. Maak in het Supabase-dashboard een gebruiker `demo-klant@minterest.nl` aan,
+   met "auto confirm" aan en zonder hem admin te maken.
+3. Draai `../supabase/seed_demo_klantlogin.sql` om die gebruiker aan de demo-klant
+   te koppelen.
+4. `npm run dev:panel` en `npm run dev:renderer`, log in op
+   http://localhost:3200/login en ga naar "Mijn website".
 
 ## Klaar in fase 0
 

@@ -12,6 +12,13 @@ function clean(value: string | undefined): string | undefined {
 export const SUPABASE_URL = clean(process.env.NEXT_PUBLIC_SUPABASE_URL)
 export const SUPABASE_ANON_KEY = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 
+/**
+ * Waar de renderer draait. Het panel stuurt de klant daarheen voor "bekijk
+ * voorbeeld", met een kortlopend token in de url.
+ */
+export const RENDERER_URL =
+  clean(process.env.NEXT_PUBLIC_RENDERER_URL) ?? 'http://localhost:3100'
+
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
 /** Duidelijke fout zodra een sleutel ontbreekt, in plaats van een crash in een query. */

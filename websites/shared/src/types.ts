@@ -130,7 +130,11 @@ export interface Site {
   notes: string | null
 }
 
-export interface SiteContent {
+/**
+ * De rij in web_site_content. Niet te verwarren met SiteContent uit
+ * ./content: dat is de vorm van de JSON die in data en draft zit.
+ */
+export interface SiteContentRow {
   id: string
   site_id: string
   locale: string

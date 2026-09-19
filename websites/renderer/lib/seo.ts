@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import type { SiteContent } from '@/templates/types'
+import type { SiteContent } from '@minterest/websites-shared'
 
 /**
  * De metadata van een klant-site.

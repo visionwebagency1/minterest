@@ -17,3 +17,10 @@ public/sitemap.xml
 .next/
 next-env.d.ts
 *.tsbuildinfo
+.vercel
+
+# Secrets blijven lokaal. De .env.example-bestanden juist niet: die laten zien
+# welke variabelen er nodig zijn, zonder waarden.
+.env*
+!.env.example
+!**/.env.example

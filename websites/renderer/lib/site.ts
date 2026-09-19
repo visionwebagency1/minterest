@@ -2,7 +2,7 @@ import { cache } from 'react'
 import type { SiteByDomain } from '@minterest/websites-shared'
 
 import { TEMPLATE_BY_SLUG, type TemplateEntry } from '@/templates'
-import type { SiteContent } from '@/templates/types'
+import { isRenderableContent, type SiteContent } from '@minterest/websites-shared'
 import { isSupabaseConfigured } from './env'
 import { getSupabase } from './supabase'
 
@@ -35,25 +35,6 @@ export interface LoadedSite {
 export type SiteResult = { ok: true; site: LoadedSite } | { ok: false; reason: SiteMiss }
 
 /**
- * Controleert of de opgeslagen JSON echt rendert. De database bewaart content als
- * jsonb en garandeert de vorm dus niet; een half gevulde site mag geen witte
- * pagina of een crash worden, maar een nette melding.
- */
-function isRenderable(value: unknown): value is SiteContent {
-  if (!value || typeof value !== 'object') return false
-  const c = value as Partial<SiteContent>
-  return Boolean(
-    c.business?.name &&
-      c.hero?.title &&
-      Array.isArray(c.nav) &&
-      c.services?.items?.length &&
-      c.intro &&
-      c.feature &&
-      c.cta,
-  )
-}
-
-/**
  * Haalt de site op die bij dit domein hoort.
  *
  * Gecachet per verzoek met React cache(), zodat generateMetadata en de pagina
@@ -76,7 +57,10 @@ export const loadSite = cache(async (host: string): Promise<SiteResult> => {
   const template = data.template_slug ? TEMPLATE_BY_SLUG[data.template_slug] : undefined
   if (!template) return { ok: false, reason: 'geen_template' }
 
-  if (!isRenderable(data.content)) return { ok: false, reason: 'geen_content' }
+  // Dezelfde controle die de editor gebruikt voordat een klant publiceert. De
+  // database bewaart jsonb en garandeert de vorm niet, dus een half gevulde site
+  // wordt hier een nette melding in plaats van een witte pagina of een crash.
+  if (!isRenderableContent(data.content)) return { ok: false, reason: 'geen_content' }
 
   return { ok: true, site: { row: data, template, content: data.content } }
 })

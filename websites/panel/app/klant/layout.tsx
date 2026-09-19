@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic'
 const NAV: NavItem[] = [
   { href: '/klant', label: 'Overzicht' },
   { href: '/klant/website', label: 'Mijn website' },
+
   { href: '/klant/domein', label: 'Domein' },
   { href: '/klant/facturen', label: 'Facturen' },
   { href: '/klant/wijziging', label: 'Wijziging aanvragen' },
