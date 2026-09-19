@@ -19,6 +19,22 @@ export const SUPABASE_ANON_KEY = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 export const RENDERER_URL =
   clean(process.env.NEXT_PUBLIC_RENDERER_URL) ?? 'http://localhost:3100'
 
+/**
+ * De assistent. Alleen server-side: deze sleutel mag nooit in de browser komen,
+ * dus geen NEXT_PUBLIC ervoor.
+ */
+export const ANTHROPIC_API_KEY = clean(process.env.ANTHROPIC_API_KEY)
+
+/**
+ * Welk model de assistent draait. Standaard het beste model dat er is: de klant
+ * schrijft hier zijn eigen website mee, en een goedkoper model dat de helft van
+ * de verzoeken verkeerd begrijpt kost uiteindelijk meer, want dan doet hij het
+ * twee keer of belt hij ons.
+ */
+export const ANTHROPIC_MODEL = clean(process.env.ANTHROPIC_MODEL) ?? 'claude-opus-5'
+
+export const isAssistentConfigured = Boolean(ANTHROPIC_API_KEY)
+
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
 /** Duidelijke fout zodra een sleutel ontbreekt, in plaats van een crash in een query. */

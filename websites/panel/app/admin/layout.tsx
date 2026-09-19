@@ -7,6 +7,7 @@ const NAV: NavItem[] = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/leads', label: 'Aanvragen' },
   { href: '/admin/sites', label: 'Sites' },
+  { href: '/admin/assistent', label: 'Assistent' },
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

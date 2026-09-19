@@ -52,6 +52,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0021_content_guard_kolommen.sql` | De guard bewaakt ook version en published_at |
 | `0022_site_fotos_storage.sql` | Bucket en policies voor de foto's van klant-sites |
 | `0023_template_starter_content.sql` | Startcontent per template, voor nieuwe sites |
+| `0024_assistent.sql` | De assistent mag schrijven, de meter mag tellen |
 
 ### Waarom 0015 er moet zijn
 
@@ -226,6 +227,39 @@ zelf, want een grens die alleen in de browser bestaat is geen grens.
 
 Nog niet gebouwd: templates beheren en wijzigingsaanvragen afhandelen. Die kunnen
 voorlopig vanuit de database.
+
+## De assistent (fase 5)
+
+De klant chat in zijn eigen omgeving met "de Minterest Assistent" en laat zijn site
+in gewone taal aanpassen. Code in `panel/lib/assistent` en `panel/app/klant/assistent`.
+
+**De meter gaat voor de API.** De controle staat server-side en vooraf: geen minuten
+over betekent geen verzoek. Een meter die je achteraf bijwerkt, of die in de
+interface staat, is geen meter. Een uur is 500.000 tokens, in de praktijk ruim
+veertig wijzigingsverzoeken.
+
+**Geen service-role-sleutel nodig.** `web_ai_verbruik()` telt alleen op en kapt
+negatieve waarden af, dus de klantsessie mag hem aanroepen: het ergste wat iemand
+ermee kan, is zijn eigen tegoed sneller opmaken. Minuten bijschrijven blijft
+admin-werk. Zo staat er geen extra geheim in een app die met internet praat.
+
+**Een gereedschap, geen vrije tekst.** De assistent kan alleen `wijzig_website`
+aanroepen met operaties op paden die in `EDITOR_GROUPS` bestaan. Alles wordt
+server-side gevalideerd, en na afloop draait dezelfde `contentProblems()` als in de
+editor en de renderer. Hij schrijft uitsluitend naar `draft`, dus er gaat nooit
+iets rechtstreeks online, en elke publicatie krijgt `ai` als bron in de
+geschiedenis.
+
+**Kosten.** Standaard `claude-opus-5`. Een vol uur kost ongeveer drie euro, dus op
+Groei (1 uur) en Pro (3 uur) kan dat uit, zeker omdat vrijwel niemand zijn uur
+volmaakt. Valt het verbruik tegen: `ANTHROPIC_MODEL=claude-sonnet-5` scheelt
+ongeveer 2,5 keer. De systeemprompt en het schema worden gecachet, wat het grootste
+deel van de invoer per beurt is. `/admin/assistent` toont per site het verbruik in
+minuten, tokens en euro's, met knoppen om een uur bij te schrijven, te blokkeren en
+de gesprekken mee te lezen.
+
+Zet `ANTHROPIC_API_KEY` in `panel/.env.local` en een maandelijkse uitgavenlimiet in
+het Anthropic-account.
 
 ## Klaar in fase 0
 

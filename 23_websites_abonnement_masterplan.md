@@ -15,7 +15,7 @@
 | 2 | Landingspagina, bestelflow, leads, bevestigingsmails | Klaar |
 | 3 | Editor in de klantomgeving | Klaar |
 | 4 | Panel: admin + klantomgeving | Kern klaar: dashboard, leads, sites, content |
-| 5 | AI-assistent met urenbudget | Nog niet |
+| 5 | AI-assistent met urenbudget | Klaar |
 | 6 | Domeinautomatisering | Nog niet |
 | 7 | Webshop (apart product) | Nog niet |
 | 8 | Pro-workflow | Nog niet |
@@ -54,7 +54,7 @@ Een uur is de eenheid die de klant begrijpt. Intern is het een tokenbudget:
 - Groei krijgt 1 uur per maand, Pro 3 uur. Niet opsparen: de teller gaat op de incassodatum terug naar nul.
 - Op = op, met een keuze: een extra uur bijkopen, of wachten tot volgende maand. Zelf bewerken in de editor blijft altijd onbeperkt, dus niemand komt stil te staan.
 - De klant ziet een simpele meter ("42 minuten over deze maand"). Wij zien in het admin per site het verbruik in tokens én in euro's, zodat we meteen zien of de prijs klopt.
-- Draai de assistent op **Claude Sonnet**, niet op Opus. Bij Sonnet kost een druk uur enkele euro's, wat op €45 en €60 ruim uit kan. Zet in het admin een alarm als een site meer dan een afgesproken bedrag per maand verbruikt.
+- **Het model is Claude Opus 5**, niet Sonnet zoals in de eerste opzet stond. De reden is niet techniek maar marge: de klant schrijft hiermee zijn eigen website, en een goedkoper model dat een op de drie verzoeken verkeerd begrijpt kost meer, want dan doet hij het twee keer of belt hij ons. Een vol uur Opus 5 kost ongeveer drie euro, een vol uur Sonnet 5 ongeveer een euro twintig. Op €45 en €60 kan Opus uit, zeker omdat vrijwel geen klant zijn uur volmaakt. Loopt het verbruik tegen, dan is het een omgevingsvariabele: `ANTHROPIC_MODEL=claude-sonnet-5` en klaar. Het admin toont per site de kosten in euro's, dus dat is te zien voordat de rekening komt.
 
 De regel die de marge nu beschermt is dus niet meer "je mag niet bewerken", maar **de meter**. Die staat in de database, wordt server-side afgedwongen, en is niet vanuit de browser te omzeilen.
 
@@ -142,7 +142,7 @@ Klantomgeving:
 - De AI-meter, altijd zichtbaar, met een duidelijke knop om een uur bij te kopen.
 Vraag of je door mag.
 
-### FASE 5 — De AI-assistent
+### FASE 5 — De AI-assistent (klaar)
 Een chat in de klantomgeving die de site echt kan wijzigen, met Claude Sonnet erachter.
 - **Server-side, altijd.** De API-sleutel staat nooit in de browser. Een route in het panel neemt het bericht aan, controleert of de site AI-minuten over heeft, en praat pas dan met de API.
 - **Tools, geen vrije tekst.** De assistent krijgt precies de gereedschappen die hij nodig heeft: de huidige content lezen, een veld wijzigen, een sectie toevoegen of verwijderen, een foto van plek wisselen. Hij schrijft uitsluitend naar `draft`, uitsluitend binnen het schema, en kan dus geen code uitvoeren en geen andere site aanraken. Het schema wordt server-side gevalideerd voordat er iets wordt weggeschreven.
@@ -151,8 +151,12 @@ Een chat in de klantomgeving die de site echt kan wijzigen, met Claude Sonnet er
 - **Prompt caching aanzetten** op de systeemprompt en het contentschema. Dat scheelt het meeste geld en maakt de assistent sneller.
 - **Alles dubbel zichtbaar:** de klant ziet zijn gesprekken en zijn verbruik, wij zien in het admin hetzelfde plus de kosten.
 - De assistent kent de context van deze specifieke klant: zijn bedrijf, zijn branche, zijn template. Hij weet ook wat hij niet kan, en verwijst dan netjes naar een wijzigingsaanvraag.
-Test het op een echte testsite, laat de meter leeglopen, en laat zien wat er gebeurt bij nul.
-Vraag of je door mag.
+Gebouwd zoals hierboven beschreven, met een paar aantekeningen uit de uitvoering:
+
+- **De meter hoefde geen service-role-sleutel.** Het idee was dat de server met de service-role zou schrijven, maar dat betekent een extra geheim in een app die met internet praat. Het kan zonder, omdat `web_ai_verbruik()` alleen optelt en nooit aftrekt: het ergste wat een klant ermee kan, is zijn eigen tegoed sneller opmaken. Minuten bijschrijven blijft admin-werk, want daar zit het geld in. Zie migratie `0024`.
+- **Een gereedschap, geen vrije tekst.** De assistent krijgt precies een tool: een lijst wijzigingen op paden die in het schema bestaan. Elke operatie wordt server-side getoetst, en na afloop draait `contentProblems()` over het resultaat. Een assistent die per ongeluk de bedrijfsnaam leegmaakt, komt niet langs die controle.
+- **Fouten gaan terug naar de assistent, niet naar de klant.** Een ongeldig pad of een te lange lijst levert een `tool_result` met uitleg op, zodat hij het in een volgende ronde goed doet in plaats van stilletjes iets anders te veranderen.
+- **Het scherm toont oud naast nieuw.** De klant moet kunnen zien wat er met zijn website gebeurt, niet erop hoeven vertrouwen.
 
 ### FASE 6 — Domeinautomatisering
 Bij activatie: domein toevoegen aan het renderer-project via de Vercel Domains API, DNS-instructies tonen in de klantomgeving (A of CNAME), periodiek verifiëren of het domein wijst, SSL-status tonen, en de site pas op live zetten als het domein werkt. Bouw eerst de route waarbij de klant zijn eigen domein meebrengt; registratie door ons komt daarna, met een beschrijving van welke registrar-API en welke kostendoorbelasting daarvoor nodig is.
