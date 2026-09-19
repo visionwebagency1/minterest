@@ -5,8 +5,8 @@ import { Accent } from '@/components/Accent'
 
 /**
  * FAQ of the subscription. Own copy (not the site-wide CMS FAQ), because these
- * questions are the objections of this product: the change rule of Start, the
- * notice period and the VAT.
+ * questions are the objections of this product: who edits the site, what an
+ * hour of the assistant buys you, the notice period and the VAT.
  */
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -25,12 +25,20 @@ const ITEMS = [
     a: 'Ja. Heb je al een domein, dan koppelen wij het. Je krijgt de instellingen in je klantomgeving en wij controleren of alles klopt. Heb je nog geen domein, dan regelen wij er een.',
   },
   {
-    q: 'Wat als ik bij Start een tekst wil aanpassen?',
-    a: 'Bij Start is een kleine tekstwijziging per maand inbegrepen. Je dient hem in via je klantomgeving en wij voeren hem uit. Wil je vaker of zelf wijzigen, dan stap je over naar Groei en pas je alles zelf aan in je eigen editor.',
+    q: 'Kan ik mijn site zelf aanpassen?',
+    a: 'Ja, vanaf Start. Je logt in op je eigen omgeving en past daar alle teksten en foto’s aan, zo vaak je wilt. Je ziet eerst een voorbeeld en zet het daarna zelf online. Gaat er iets mis, dan draai je het met een klik terug.',
+  },
+  {
+    q: 'Wat is de assistent precies?',
+    a: 'Een chat in je eigen omgeving die je site voor je wijzigt. Je typt wat je wilt, bijvoorbeeld een nieuwe dienst erbij of je prijzen omhoog, en de assistent maakt het klaar. Je ziet eerst wat er verandert en zet het pas daarna online. Bij Groei zit er 1 uur per maand bij, bij Pro 3 uur. Is je uur op, dan koop je er een bij of je past het gewoon zelf aan in de editor. Dat blijft altijd onbeperkt.',
   },
   {
     q: 'Kan ik later upgraden?',
-    a: 'Ja, op elk moment. Je site blijft staan en je betaalt vanaf dat moment het nieuwe maandbedrag. Van Start naar Groei nemen we je teksten en foto’s mee naar de editor.',
+    a: 'Ja, op elk moment. Je site blijft staan en je betaalt vanaf dat moment het nieuwe maandbedrag. Je teksten en foto’s gaan gewoon mee.',
+  },
+  {
+    q: 'Kan ik ook een webshop?',
+    a: 'Ja, maar dat is een apart product met een eigen opzet, vanaf 60 euro per maand plus inrichting. Neem contact op, dan kijken we samen wat je nodig hebt.',
   },
   {
     q: 'Hoe snel staat mijn site online?',

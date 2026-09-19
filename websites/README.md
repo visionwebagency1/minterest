@@ -1,7 +1,8 @@
 # Minterest Websites - abonnementsplatform
 
-Websites per maand onder Minterest. Bron van waarheid: `../23_websites_abonnement_masterplan.md`.
-Dit is de stand na **fase 0 (fundament)**.
+Websites per maand onder Minterest. Bron van waarheid: `../23_websites_abonnement_masterplan.md`
+(versie 2). Stand: **fase 0 klaar, fase 1 op de host-koppeling na, fase 2 klaar**, en het
+datamodel is met migratie `0018` klaargezet voor de eigen editor en de assistent.
 
 ## Wat hier staat
 
@@ -44,6 +45,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0015_auth_roles.sql` | Scheidt admins en klanten in `profiles.role` |
 | `0016_websites_platform.sql` | Het complete datamodel plus RLS |
 | `0017_websites_seed_plans.sql` | Seed van Start, Groei en Pro |
+| `0018_websites_editor_ai.sql` | Eigen editor, concept en revisies, de AI-meter |
 
 ### Waarom 0015 er moet zijn
 
@@ -65,15 +67,18 @@ huidige team behoudt zijn toegang.
 
 | Tabel | Rol |
 |---|---|
-| `web_plans` | Start, Groei, Pro: prijs, features, max paginas, inbegrepen wijzigingen |
+| `web_plans` | Start, Groei, Pro: prijs, features, max paginas, inbegrepen AI-minuten |
 | `web_templates` | De galerij: preview, voor welke plannen, config-schema |
 | `customers` | Bestaand klantenboek, uitgebreid met `auth_user_id` en `mollie_customer_id` |
 | `web_subscriptions` | Abonnement per klant, gespiegeld aan Mollie (mandaat, status, volgende incasso) |
 | `web_sites` | De website: template, tier, domein, status, content-bron, Sanity- en Vercel-referentie |
-| `web_site_content` | JSON-content per site voor Start |
+| `web_site_content` | JSON-content per site: `data` is live, `draft` is het concept |
+| `web_content_revisions` | Elke publicatie bewaard, met bron (klant, ai, admin). De terugknop |
+| `web_ai_threads` / `web_ai_messages` | De gesprekken met de assistent, met verbruik per beurt |
+| `web_ai_usage` | De meter: minuten, tokens en euro's per site per maand |
 | `web_domains` | Domein per site met Vercel-, DNS- en SSL-status plus de DNS-instructies |
 | `leads` | Bestaande inbox, uitgebreid met gekozen plan, template en gewenst domein |
-| `web_change_requests` | Wijzigingsaanvragen van Start-klanten, met maandteller |
+| `web_change_requests` | Wijzigingsaanvragen, sinds ronde 2 betaald meerwerk |
 | `invoices` | Bestaande facturen, uitgebreid met abonnement, Mollie-betaling en periode |
 
 Drie bestaande tabellen worden hergebruikt in plaats van gedupliceerd (`customers`,
@@ -90,9 +95,13 @@ RLS staat op elke tabel aan, met drie niveaus:
 
 - **anon**: alleen actieve plannen en beschikbare templates lezen, en een lead
   insturen. Verder niets.
-- **klant**: alleen de eigen rijen, via `public.current_customer_id()`. Een
-  Start-klant mag zijn content wel lezen maar niet wijzigen: dat is de regel die de
-  marge beschermt, en hij staat dus in de database, niet alleen in de interface.
+- **klant**: alleen de eigen rijen, via `public.current_customer_id()`. Sinds `0018`
+  mag elke klant, ook Start, zijn eigen **concept** schrijven. De live kolom `data`
+  blijft buiten bereik: daar kom je alleen via `publish_site_content()`, en die legt
+  altijd een revisie vast. De regel die de marge nu beschermt is niet meer een
+  bewerkverbod maar **de AI-meter**: `web_ai_usage` heeft geen insert- of
+  update-policy en geen grant voor `authenticated`, dus alleen de server schrijft
+  hem, met de service-role. Vanuit de browser is hij niet op te hogen.
 - **admin**: alles, via `public.is_admin()`.
 
 De renderer leest nooit rechtstreeks uit de tabellen, maar via
@@ -110,10 +119,17 @@ alleen renderbare velden, dus interne referenties en klantgegevens komen er nooi
 
 ## Volgende fases
 
-1. Renderer plus de eerste drie templates, SSR met eigen meta, sitemap en robots per site.
-2. Landingspagina `/websites` met plannen, galerij en bestelflow, leads naar Supabase.
-3. Mollie Subscriptions met webhooks en facturen.
-4. Panel: de echte schermen voor admin en klant.
-5. Sanity-editor voor Groei.
-6. Domeinautomatisering via de Vercel Domains API.
-7. Pro-workflow vanuit Claude Code.
+- **Fase 1 afmaken** - host naar site via `get_site_by_domain()`, per site eigen meta,
+  sitemap en robots. De zes templates staan er al.
+- **Fase 3** - de editor in de klantomgeving, op het gedeelde template-schema, met
+  voorbeeld, publiceren en terugdraaien.
+- **Fase 4** - panel: de echte schermen voor admin en klant.
+- **Fase 5** - de AI-assistent met de meter, server-side, met tools die alleen het
+  concept raken.
+- **Fase 6** - domeinautomatisering via de Vercel Domains API.
+- **Fase 7** - webshop als apart product: onze front-end, WooCommerce als motor.
+- **Fase 8** - Pro-workflow vanuit Claude Code.
+- **Fase 9** - Mollie Subscriptions, bewust als laatste. Tot dan factureren we met de hand.
+
+Sanity is geschrapt. De reden staat in hoofdstuk 2 van het masterplan: het rekent per
+gebruiker, en de assistent heeft een contentschema nodig dat wij zelf bezitten.
