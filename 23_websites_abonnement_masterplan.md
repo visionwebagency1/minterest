@@ -16,7 +16,7 @@
 | 3 | Editor in de klantomgeving | Klaar |
 | 4 | Panel: admin + klantomgeving | Kern klaar: dashboard, leads, sites, content |
 | 5 | AI-assistent met urenbudget | Klaar |
-| 6 | Domeinautomatisering | Nog niet |
+| 6 | Domeinautomatisering | Klaar voor de klant-brengt-domein-route |
 | 7 | Webshop (apart product) | Nog niet |
 | 8 | Pro-workflow | Nog niet |
 | 9 | Mollie abonnementen | Nog niet, bewust als laatste |
@@ -158,9 +158,10 @@ Gebouwd zoals hierboven beschreven, met een paar aantekeningen uit de uitvoering
 - **Fouten gaan terug naar de assistent, niet naar de klant.** Een ongeldig pad of een te lange lijst levert een `tool_result` met uitleg op, zodat hij het in een volgende ronde goed doet in plaats van stilletjes iets anders te veranderen.
 - **Het scherm toont oud naast nieuw.** De klant moet kunnen zien wat er met zijn website gebeurt, niet erop hoeven vertrouwen.
 
-### FASE 6 — Domeinautomatisering
-Bij activatie: domein toevoegen aan het renderer-project via de Vercel Domains API, DNS-instructies tonen in de klantomgeving (A of CNAME), periodiek verifiëren of het domein wijst, SSL-status tonen, en de site pas op live zetten als het domein werkt. Bouw eerst de route waarbij de klant zijn eigen domein meebrengt; registratie door ons komt daarna, met een beschrijving van welke registrar-API en welke kostendoorbelasting daarvoor nodig is.
-Vraag of je door mag.
+### FASE 6 — Domeinautomatisering (klaar voor de klant-brengt-domein-route)
+Het domein wordt vanuit het admin aan het renderer-project gekoppeld via de Vercel Domains API. De klant ziet in zijn omgeving de drie stappen (aangemeld, DNS wijst hierheen, beveiligde verbinding), de DNS-regels letterlijk met een kopieerknop, en een knop om opnieuw te laten controleren. De stand wordt bewaard in `web_domains` in plaats van bij elke weergave opgevraagd. Live zetten eist nu een werkend domein, zowel in de knop als server-side.
+
+**Nog te doen:** domeinen die wij voor de klant registreren. Dat vraagt een registrar-API (bijvoorbeeld Openprovider of TransIP), een bewaking op de verlengdatum en het doorbelasten van de jaarprijs. Dat is een eigen stuk werk en staat los van de route hierboven, die de standaard blijft.
 
 ### FASE 7 — Webshop als apart product
 Een webshop is geen vierde abonnementstier maar een eigen product, vanaf €60 per maand, met een opstartbedrag voor de inrichting. De opzet: **wij bouwen de front-end, WooCommerce is de motor.**

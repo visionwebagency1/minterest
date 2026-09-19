@@ -62,6 +62,23 @@ export async function siteLive(siteId: string): Promise<Uitkomst> {
     }
   }
 
+  // Het domein moet echt werken. Een live site op een adres dat nergens heen
+  // wijst, is voor de klant niet te onderscheiden van een kapotte site.
+  const { data: domein } = await supabase
+    .from('web_domains')
+    .select('dns_verified, vercel_status')
+    .eq('site_id', siteId)
+    .eq('name', site.primary_domain)
+    .maybeSingle<{ dns_verified: boolean; vercel_status: string }>()
+
+  if (!domein?.dns_verified || domein.vercel_status !== 'geverifieerd') {
+    return {
+      ok: false,
+      bericht:
+        'Het domein wijst nog niet naar ons. Controleer het in het domeinblok hieronder en probeer daarna opnieuw.',
+    }
+  }
+
   const { error } = await supabase
     .from('web_sites')
     .update({ status: 'live', published_at: new Date().toISOString() })

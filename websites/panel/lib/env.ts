@@ -33,6 +33,15 @@ export const ANTHROPIC_API_KEY = clean(process.env.ANTHROPIC_API_KEY)
  */
 export const ANTHROPIC_MODEL = clean(process.env.ANTHROPIC_MODEL) ?? 'claude-opus-5'
 
+/**
+ * Vercel, voor het koppelen van klantdomeinen aan het renderer-project.
+ * Server-side: wie dit token heeft, kan domeinen van het project afhalen.
+ */
+export const VERCEL_TOKEN = clean(process.env.VERCEL_TOKEN)
+export const VERCEL_PROJECT_ID = clean(process.env.VERCEL_PROJECT_ID)
+/** Alleen nodig als het project onder een team valt in plaats van een account. */
+export const VERCEL_TEAM_ID = clean(process.env.VERCEL_TEAM_ID)
+
 export const isAssistentConfigured = Boolean(ANTHROPIC_API_KEY)
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)

@@ -30,11 +30,14 @@ export function SiteDetail({
   templates,
   heeftConcept,
   isGepubliceerd,
+  domeinWerkt,
 }: {
   site: SiteRij
   templates: TemplateRij[]
   heeftConcept: boolean
   isGepubliceerd: boolean
+  /** Wijst de DNS naar ons en staat het eigendom vast? */
+  domeinWerkt: boolean
 }) {
   const router = useRouter()
   const [bezig, start] = useTransition()
@@ -51,6 +54,8 @@ export function SiteDetail({
       if (uit.ok) router.refresh()
     })
   }
+
+  const kanLive = isGepubliceerd && domeinWerkt
 
   return (
     <div className="grid gap-6">
@@ -143,16 +148,23 @@ export function SiteDetail({
         <div>
           <h2 className="text-lg font-semibold">Status</h2>
           <p className="mt-1 max-w-prose font-sans text-sm text-near-black/60">
-            Live zetten kan pas als er een domein, een template en gepubliceerde content is.
-            Een live site zonder content geeft de bezoeker de pagina &quot;bijna klaar&quot;, op
-            een domein dat de klant al heeft rondgestuurd.
+            Live zetten kan pas als het domein echt werkt en er content is gepubliceerd.
+            Anders staat er een site op een adres dat niemand bereikt, of krijgt de bezoeker
+            de pagina &quot;bijna klaar&quot; op een domein dat de klant al heeft rondgestuurd.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={bezig || site.status === 'live' || !isGepubliceerd}
+            disabled={bezig || site.status === 'live' || !kanLive}
+            title={
+              !isGepubliceerd
+                ? 'Er is nog geen content gepubliceerd'
+                : !domeinWerkt
+                  ? 'Het domein wijst nog niet naar ons'
+                  : undefined
+            }
             onClick={() => doe(() => siteLive(site.id))}
             className="rounded-xl bg-emerald px-4 py-2 font-sans text-sm font-semibold text-cream transition hover:bg-emerald-deep disabled:opacity-40"
           >

@@ -54,6 +54,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0023_template_starter_content.sql` | Startcontent per template, voor nieuwe sites |
 | `0024_assistent.sql` | De assistent mag schrijven, de meter mag tellen |
 | `0025_preview_token_zonder_pgcrypto.sql` | Reparatie op 0020: tokens zonder pgcrypto |
+| `0026_meter_naamconflict.sql` | Reparatie op 0024: naamconflict in web_ai_periode |
 
 ### Waarom 0015 er moet zijn
 
@@ -261,6 +262,32 @@ de gesprekken mee te lezen.
 
 Zet `ANTHROPIC_API_KEY` in `panel/.env.local` en een maandelijkse uitgavenlimiet in
 het Anthropic-account.
+
+## Domeinen (fase 6)
+
+Alle klant-sites draaien op een renderer-project, dus een klant live zetten is
+geen deploy maar een domein aan dat ene project koppelen. `panel/lib/vercel.ts`
+is het enige dat met Vercel praat; de rest van het panel kent alleen een status
+en een lijstje DNS-regels.
+
+**De stand wordt bewaard, niet elke keer opgevraagd.** Vercel is de waarheid over
+of een domein werkt, maar dat bij elke paginaweergave vragen is traag en de API
+heeft limieten. `web_domains` houdt de laatste stand vast; die ververst bij het
+koppelen en bij een druk op "controleer opnieuw".
+
+**Live zetten vereist een werkend domein.** Zowel de knop als `siteLive()` eisen
+`dns_verified` plus een geverifieerd domein. Een live site op een adres dat nergens
+heen wijst is voor een klant niet te onderscheiden van een kapotte site.
+
+**Het klantscherm toont de DNS-regels letterlijk**, met een kopieerknop en de zin
+dat het tot 24 uur kan duren. DNS is het enige stuk van dit product waar de klant
+zelf iets technisch moet doen, meestal bij een partij waar wij niet bij kunnen;
+die ene zin scheelt de meeste telefoontjes. Koppelen doet het admin, de klant kan
+alleen laten hercontroleren.
+
+Zet `VERCEL_TOKEN` en `VERCEL_PROJECT_ID` in `panel/.env.local` (plus
+`VERCEL_TEAM_ID` als het project onder een team valt). Zonder die waarden werkt
+het panel gewoon, maar meldt het domeinblok dat Vercel nog niet is ingesteld.
 
 ## Klaar in fase 0
 
