@@ -196,11 +196,10 @@ zelf, want een grens die alleen in de browser bestaat is geen grens.
 ### De editor proberen
 
 1. Draai `../supabase/seed_demo_sites.sql` (twee sites met content).
-2. Maak in het Supabase-dashboard een gebruiker `demo-klant@minterest.nl` aan,
-   met "auto confirm" aan en zonder hem admin te maken.
-3. Draai `../supabase/seed_demo_klantlogin.sql` om die gebruiker aan de demo-klant
-   te koppelen.
-4. `npm run dev:panel` en `npm run dev:renderer`, log in op
+2. Draai `../supabase/seed_toegang.sql` om een admin en een demo-klant klaar te
+   zetten. Bovenin dat bestand staat welke twee accounts dat zijn en dat hun
+   e-mailadres eerst bevestigd moet zijn.
+3. `npm run dev:panel` en `npm run dev:renderer`, log in op
    http://localhost:3200/login en ga naar "Mijn website".
 
 ## Het admin (fase 4)
