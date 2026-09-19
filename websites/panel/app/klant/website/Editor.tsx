@@ -220,7 +220,13 @@ export function Editor({
 
           <div className="grid gap-5">
             {actief.fields?.map((field) => (
-              <Veld key={field.path} field={field} content={content} onChange={wijzig} />
+              <Veld
+                key={field.path}
+                field={field}
+                content={content}
+                siteId={siteId}
+                onChange={wijzig}
+              />
             ))}
           </div>
 
@@ -280,6 +286,7 @@ export function Editor({
                           key={field.path}
                           field={field}
                           content={content}
+                          siteId={siteId}
                           basis={`${repeat.path}.${i}`}
                           onChange={wijzig}
                         />

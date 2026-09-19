@@ -13,7 +13,7 @@
 | 0 | Fundament: monorepo, datamodel, RLS, panel-login | Klaar |
 | 1 | Renderer + templates | Klaar: zes templates, domein naar site, SEO per site |
 | 2 | Landingspagina, bestelflow, leads, bevestigingsmails | Klaar |
-| 3 | Editor in de klantomgeving | Klaar op foto-upload na |
+| 3 | Editor in de klantomgeving | Klaar |
 | 4 | Panel: admin + klantomgeving | Skelet, nog geen schermen |
 | 5 | AI-assistent met urenbudget | Nog niet |
 | 6 | Domeinautomatisering | Nog niet |
@@ -123,10 +123,10 @@ Wat later terugkomt: de templates zijn nu een doorlopende pagina met ankers. Zod
 ### FASE 2 — Landingspagina en leads (klaar)
 `/website-abonnement` staat live met plannen, galerij, veelgestelde vragen, bestelflow en leads in Supabase. **Wel bijwerken zodra fase 3 en 5 er zijn:** de teksten gaan nu nog uit van "Start mag niet bewerken". Dat moet worden "bij Start pas je alles zelf aan", en Groei en Pro krijgen de AI-assistent met het urenbudget als hun belangrijkste verkoopargument. Ook `src/data/websitePlans.ts` en de vergelijkingstabel bijwerken, en op de landingspagina laten zien hoe de assistent werkt (een korte demo of een animatie van een chat die een tekst wijzigt).
 
-### FASE 3 — De editor in de klantomgeving (klaar op foto-upload na)
+### FASE 3 — De editor in de klantomgeving (klaar)
 Het contentmodel is verhuisd naar `shared`, zodat renderer, editor en straks de assistent uit hetzelfde schema lezen. `shared/src/content-editor.ts` beschrijft in gewone taal wat een klant mag bewerken; de editor in `panel/app/klant/website` is een formulier over die beschrijving, niet een handgeschreven scherm per template. Bewerken schrijft naar `draft`, publiceren loopt via `publish_site_content()` met een revisie, terugzetten maakt eerst weer een concept. Voor publiceren draait `contentProblems()`, dezelfde controle die de renderer gebruikt. "Bekijk voorbeeld" werkt met een kortlopend token (migratie `0020`), zodat de renderer een concept kan tonen zonder service-role-sleutel en zonder dat concepten publiek worden.
 
-**Nog te doen (fase 3b):** foto's uploaden naar Supabase Storage, met verkleining en WebP. Nu is een fotoveld een adres met een voorbeeldje ernaast.
+Foto's gaan naar de bucket `sitefotos` met het site-id als eerste map; de policies uit `0022` kijken naar dat mapniveau, dus een klant komt alleen in zijn eigen map. Verkleinen en omzetten naar WebP gebeurt in de browser voordat er iets wordt geupload.
 
 ### FASE 4 — Panel: admin en klantomgeving
 Admin (zelfde login als het Minterest-admin, eigen sidebar):

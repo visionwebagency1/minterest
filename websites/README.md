@@ -50,6 +50,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0019_content_guard_serverrol.sql` | Reparatie op 0018: de guard laat de server erdoor |
 | `0020_preview_tokens.sql` | Kortlopende tokens waarmee de renderer een concept toont |
 | `0021_content_guard_kolommen.sql` | De guard bewaakt ook version en published_at |
+| `0022_site_fotos_storage.sql` | Bucket en policies voor de foto's van klant-sites |
 
 ### Waarom 0015 er moet zijn
 
@@ -183,8 +184,13 @@ vraagt er een aan voor de eigen site, de renderer wisselt het in voor de
 conceptcontent op `/voorbeeld/<token>`. Zo hoeft er geen service-role-sleutel in de
 renderer te staan en is geen enkel concept publiek.
 
-Zelf foto's uploaden zit er nog niet in; dat is het eerstvolgende stuk. Tot die
-tijd is een fotoveld een adres met een voorbeeldje ernaast.
+**Foto's** gaan naar de bucket `sitefotos`, met het site-id als eerste map. Die
+mapindeling is de beveiliging: de policies uit `0022` kijken naar dat eerste
+mapniveau en laten een klant alleen in de map van zijn eigen site. Verkleinen en
+omzetten naar WebP gebeurt in de browser, voor het uploaden, dus er is geen
+server en geen beeldbibliotheek nodig en niemand zet per ongeluk een foto van
+acht megabyte op zijn homepage. De harde grens van 5 MB staat alsnog in de bucket
+zelf, want een grens die alleen in de browser bestaat is geen grens.
 
 ### De editor proberen
 
