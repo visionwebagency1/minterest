@@ -53,6 +53,7 @@ De tabellen staan in de bestaande Supabase van het Minterest-admin, als migratie
 | `0022_site_fotos_storage.sql` | Bucket en policies voor de foto's van klant-sites |
 | `0023_template_starter_content.sql` | Startcontent per template, voor nieuwe sites |
 | `0024_assistent.sql` | De assistent mag schrijven, de meter mag tellen |
+| `0025_preview_token_zonder_pgcrypto.sql` | Reparatie op 0020: tokens zonder pgcrypto |
 
 ### Waarom 0015 er moet zijn
 
