@@ -6,6 +6,7 @@ import { Analytics } from '@/lib/Analytics'
 import { useScrollSetup } from '@/lib/useLenis'
 import { GrainOverlay } from '@/components/GrainOverlay'
 import { Header } from '@/components/Header'
+import { WhatsAppButton } from '@/components/WhatsAppButton'
 import { RouteTransition } from '@/components/RouteTransition'
 import { Home } from '@/sections/Home'
 import { Services } from '@/pages/Services'
@@ -42,6 +43,7 @@ function PublicSite() {
       <Analytics />
       <GrainOverlay />
       <Header />
+      <WhatsAppButton />
 
       <RouteTransition>
         {(location) => (
