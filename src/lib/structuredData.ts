@@ -1,6 +1,7 @@
 import { SERVICE_BY_SLUG } from '@/data/services'
 import { SUB_BY_KEY } from '@/data/subServices'
 import { SITE_URL, SITE_NAME } from './routeMeta'
+import { PHONE_E164 } from './contact'
 
 /**
  * JSON-LD structured data per route, rendered server-side by <RouteSeo>. Kept in
@@ -21,6 +22,7 @@ const organization = {
   logo: LOGO,
   image: `${SITE_URL}/og-default.png`,
   email: 'info@minterest.nl',
+  telephone: PHONE_E164,
   description:
     'Creatief marketingbureau voor merk, website, video en social media. Wij maken jouw bedrijf professioneel zichtbaar en helpen je groeien.',
   vatID: 'NL003932189B46',
@@ -47,6 +49,7 @@ const localBusiness = {
   url: SITE_URL,
   image: `${SITE_URL}/og-default.png`,
   email: 'info@minterest.nl',
+  telephone: PHONE_E164,
   description:
     'Creatief marketingbureau in Nederland voor merk, website, video en social media.',
   areaServed: { '@type': 'Country', name: 'Nederland' },

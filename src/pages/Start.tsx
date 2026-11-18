@@ -7,6 +7,7 @@ import { Footer } from '@/sections/Footer'
 import { SERVICE_OPTIONS } from '@/components/serviceIcons'
 import { useLeadForm } from '@/lib/useLeadForm'
 import { SiteContentProvider, useContent } from '@/content/SiteContent'
+import { WHATSAPP_URL, WHATSAPP_ICON_PATH, PHONE_LABEL } from '@/lib/contact'
 
 const field =
   'w-full rounded-xl border border-emerald-deep/15 bg-white px-4 py-3 font-sans text-sm text-near-black placeholder:text-near-black/35 outline-none transition-colors focus:border-emerald'
@@ -138,6 +139,24 @@ function StartInner() {
               {WHY.map((w, i) => (
                 <Reveal key={w.title} delay={i * 0.08}>
                   <span className="font-accent text-3xl italic text-emerald">{`0${i + 1}`}</span>
+
+          {/* direct line for visitors who would rather just message */}
+          <Reveal delay={0.05}>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4">
+              <span className="font-sans text-sm text-near-black/55">Liever direct contact?</span>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2.5 rounded-full border border-emerald-deep/15 bg-white px-4 py-2 font-sans text-sm font-semibold text-near-black transition-colors hover:border-emerald hover:text-emerald"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald" fill="currentColor" aria-hidden="true">
+                  <path d={WHATSAPP_ICON_PATH} />
+                </svg>
+                WhatsApp {PHONE_LABEL}
+              </a>
+            </div>
+          </Reveal>
                   <h3 className="mt-3 font-display text-xl font-semibold">{w.title}</h3>
                   <p className="mt-3 font-sans text-base leading-relaxed text-near-black/60">{w.desc}</p>
                 </Reveal>

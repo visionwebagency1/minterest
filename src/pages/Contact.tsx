@@ -7,6 +7,7 @@ import { Footer } from '@/sections/Footer'
 import { SERVICE_OPTIONS } from '@/components/serviceIcons'
 import { useLeadForm } from '@/lib/useLeadForm'
 import { SiteContentProvider, useContent } from '@/content/SiteContent'
+import { WHATSAPP_URL, WHATSAPP_ICON_PATH, PHONE_URL, PHONE_LABEL, EMAIL } from '@/lib/contact'
 
 /** Contact page: dark hero + light body with an interest selector and a form. */
 export function Contact() {
@@ -68,14 +69,19 @@ function ContactInner() {
             </Reveal>
             <Reveal delay={0.1}>
               <div className="mt-10 flex flex-col gap-4">
-                <a href="https://wa.me/31657691672" className="group flex items-center gap-3 font-sans text-lg text-near-black transition-colors hover:text-emerald">
+                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 font-sans text-lg text-near-black transition-colors hover:text-emerald">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-emerald/10 text-emerald">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2Zm4.4 12.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5L9.3 8.1c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.7.8-.9 1.7-.6 2.9.5 1.9 1.8 3.4 3.7 4.4 1.7.9 2.5.8 3.4.7.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.1Z" /></svg>
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d={WHATSAPP_ICON_PATH} /></svg>
                   </span>
-                  WhatsApp
+                  <span>
+                    WhatsApp <span className="text-near-black/55 group-hover:text-emerald">{PHONE_LABEL}</span>
+                  </span>
                 </a>
-                <a href="mailto:info@minterest.nl" className="font-sans text-lg text-near-black transition-colors hover:text-emerald">
-                  info@minterest.nl
+                <a href={PHONE_URL} className="font-sans text-lg text-near-black transition-colors hover:text-emerald">
+                  {PHONE_LABEL}
+                </a>
+                <a href={`mailto:${EMAIL}`} className="font-sans text-lg text-near-black transition-colors hover:text-emerald">
+                  {EMAIL}
                 </a>
                 <span className="font-sans text-sm text-near-black/50">{c('hours')}</span>
               </div>
