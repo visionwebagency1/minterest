@@ -6,6 +6,7 @@ import { Logo } from './Logo'
 import { SERVICE_ICON_BY_SLUG } from './serviceIcons'
 import { MAIN_SERVICES } from '@/data/services'
 import { WEBSITE_SUBSCRIPTION } from '@/data/websitePlans'
+import { WHATSAPP_URL } from '@/lib/contact'
 
 /**
  * Floating glass header + a slide-down navigation panel:
@@ -46,7 +47,7 @@ const SOCIALS = [
   },
   {
     label: 'WhatsApp',
-    href: 'https://wa.me/31657691672',
+    href: WHATSAPP_URL,
     path: 'M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2Zm4.4 12.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5L9.3 8.1c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.7.8-.9 1.7-.6 2.9.5 1.9 1.8 3.4 3.7 4.4 1.7.9 2.5.8 3.4.7.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.1Z',
   },
 ]

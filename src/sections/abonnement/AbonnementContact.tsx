@@ -4,16 +4,13 @@ import { Accent } from '@/components/Accent'
 import { useLeadForm } from '@/lib/useLeadForm'
 import { ABONNEMENT_LEAD_SOURCE, resolveIds } from '@/lib/abonnementLead'
 import { WEBSITE_PLANS, type WebsitePlanSlug } from '@/data/websitePlans'
+import { WHATSAPP_URL, PHONE_URL, PHONE_LABEL, EMAIL } from '@/lib/contact'
 
 /**
  * Direct contact. Every submit lands as a lead with the chosen plan, next to
  * WhatsApp, phone and email for the visitor who would rather just ask.
  */
 
-const PHONE = '+31657691672'
-const PHONE_LABEL = '+31 6 57 69 16 72'
-const WHATSAPP = 'https://wa.me/31657691672'
-const EMAIL = 'info@minterest.nl'
 
 const field =
   'w-full rounded-xl border border-emerald-deep/15 bg-white px-4 py-3 font-sans text-sm text-near-black placeholder:text-near-black/35 outline-none transition-colors focus:border-emerald'
@@ -70,7 +67,9 @@ export function AbonnementContact({ initialPlan }: { initialPlan?: WebsitePlanSl
           <Reveal delay={0.15}>
             <div className="mt-10 flex flex-col gap-3">
               <a
-                href={WHATSAPP}
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex w-fit items-center gap-3 rounded-xl bg-emerald-deep px-5 py-3 font-sans text-sm font-semibold text-cream transition-transform hover:scale-[1.02]"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
@@ -79,7 +78,7 @@ export function AbonnementContact({ initialPlan }: { initialPlan?: WebsitePlanSl
                 WhatsApp ons
               </a>
               <a
-                href={`tel:${PHONE}`}
+                href={PHONE_URL}
                 className="font-sans text-lg text-near-black transition-colors hover:text-emerald"
               >
                 {PHONE_LABEL}
