@@ -34,15 +34,26 @@ export function SendDocument({ kind, number, link, amount, defaultTo, greetingNa
     setSending(true)
     setError(null)
     try {
-      const { data } = await getSupabase().auth.getSession()
+      const auth = getSupabase().auth
+      const body = JSON.stringify({ kind, number, link, amount, greetingName, to, message: message.trim() || null })
+      const post = (token: string) =>
+        fetch('/api/send-document', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body,
+        })
+
+      const { data } = await auth.getSession()
       const token = data.session?.access_token
       if (!token) throw new Error('Je sessie is verlopen. Log opnieuw in.')
 
-      const res = await fetch('/api/send-document', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ kind, number, link, amount, greetingName, to, message: message.trim() || null }),
-      })
+      let res = await post(token)
+      // On a phone the tab sleeps and the token goes stale before the automatic
+      // refresh runs. Refresh once and retry before bothering the user.
+      if (res.status === 401) {
+        const { data: vers } = await auth.refreshSession()
+        if (vers.session?.access_token) res = await post(vers.session.access_token)
+      }
       const json = await res.json().catch(() => ({}))
       if (!res.ok || !json.ok) {
         throw new Error(json?.error || 'Versturen mislukt. Controleer de adressen en probeer opnieuw.')
