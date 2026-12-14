@@ -3,8 +3,7 @@
  *
  * Called from the admin panel ("E-mailen"). The request must carry the admin's
  * Supabase access token (Authorization: Bearer ...); we validate it against
- * Supabase Auth so only a logged-in admin can trigger a send (the panel is
- * invite-only, so any valid user is an admin).
+ * Supabase (public.is_admin()) so only a logged-in admin can trigger a send.
  *
  * Sends a branded e-mail with a big button to the online document. The Resend
  * key lives only in the server env (RESEND_API_KEY). Outside `src`, so the app's
@@ -72,18 +71,68 @@ function emailHtml(opts: {
   </div></body></html>`
 }
 
-async function validateAdmin(token: string): Promise<boolean> {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-  if (!url || !anon) return false
-  try {
-    const res = await fetch(`${url.replace(/\/$/, '')}/auth/v1/user`, {
-      headers: { apikey: anon, Authorization: `Bearer ${token}` },
-    })
-    return res.ok
-  } catch {
-    return false
+/**
+ * Same cleaning as src/lib/env.ts: the Vercel values were pasted by hand, and a
+ * stray "VITE_SUPABASE_URL=" prefix or surrounding quotes make every fetch fail.
+ * The browser bundle already tolerated that; this function did not, so every
+ * send came back as "Niet gemachtigd".
+ */
+function cleanEnv(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  let s = value.trim()
+  const prefixed = s.match(/^[A-Z0-9_]+=(.*)$/s)
+  if (prefixed) s = prefixed[1].trim()
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    s = s.slice(1, -1).trim()
   }
+  return s || undefined
+}
+
+function supabaseConfig(): { url: string; anon: string } | null {
+  const rawUrl = cleanEnv(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL)
+  const anon = cleanEnv(process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY)
+  if (!rawUrl || !anon) return null
+  try {
+    const url = new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`).origin
+    return { url, anon }
+  } catch {
+    return null
+  }
+}
+
+type AdminCheck = 'admin' | 'geen-admin' | 'sessie-ongeldig' | 'config' | 'netwerk'
+
+/**
+ * Checks the caller is a logged-in admin. Since migration 0015 customers log in
+ * on the same Supabase, so a valid session alone is not enough: public.is_admin()
+ * looks at profiles.role. PostgREST answers 401 for an expired or invalid token.
+ */
+async function checkAdmin(token: string): Promise<AdminCheck> {
+  const cfg = supabaseConfig()
+  if (!cfg) return 'config'
+  try {
+    const res = await fetch(`${cfg.url}/rest/v1/rpc/is_admin`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.anon,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    })
+    if (res.status === 401 || res.status === 403) return 'sessie-ongeldig'
+    if (!res.ok) return 'netwerk'
+    return (await res.json()) === true ? 'admin' : 'geen-admin'
+  } catch {
+    return 'netwerk'
+  }
+}
+
+const ADMIN_FOUT: Record<Exclude<AdminCheck, 'admin'>, { status: number; error: string }> = {
+  'sessie-ongeldig': { status: 401, error: 'Je sessie is verlopen. Log opnieuw in en probeer het nog eens.' },
+  'geen-admin': { status: 403, error: 'Dit account heeft geen admin-rechten.' },
+  config: { status: 500, error: 'De server mist de Supabase-instellingen (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).' },
+  netwerk: { status: 502, error: 'Kon je login niet controleren. Probeer het over een moment opnieuw.' },
 }
 
 export default async function handler(req: any, res: any) {
@@ -100,8 +149,10 @@ export default async function handler(req: any, res: any) {
 
   const auth = String(req.headers?.authorization || '')
   const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
-  if (!token || !(await validateAdmin(token))) {
-    res.status(401).json({ ok: false, error: 'Niet gemachtigd' })
+  const check: AdminCheck = token ? await checkAdmin(token) : 'sessie-ongeldig'
+  if (check !== 'admin') {
+    const fout = ADMIN_FOUT[check]
+    res.status(fout.status).json({ ok: false, error: fout.error, code: check })
     return
   }
 
